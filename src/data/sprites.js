@@ -38,6 +38,9 @@ export const SPRITE = {
   r11: 'rice_ball', r12: 'pumpkin', r13: 'tofu', r14: 'mushroom', r15: 'rice_ball',
   r16: 'yam', r17: 'sandwich', r18: 'icecream_vanilla', r19: 'sandwich', r20: 'cucumber',
   r21: 'shrimp', r22: 'bell_pepper_red', r23: 'pea_pod', r24: 'soup_beet',
+  r25: 'shrimp', r26: 'flan', r27: 'broccoli', r28: 'tomato', r29: 'cucumber',
+  r30: 'shrimp', r31: 'tofu', r32: 'tofu', r33: 'egg_whole_white', r34: 'soup_beet',
+  r35: 'broccoli', r36: 'soup_pea', r37: 'corn', r38: 'potato', r39: 'corn', r40: 'soup_beet',
 }
 
 export function spriteUrl(id) {

@@ -26,9 +26,11 @@ export default function MainScreen({ tool, hasFridge, onReset }) {
   const [category, setCategory] = useState('全部')
   const [goal, setGoal] = useState(1400)
   const [showTips, setShowTips] = useState(false)
-  const [suggested, setSuggested] = useState(null)
-  const [cooking, setCooking] = useState(null)
-  const [cooked, setCooked] = useState([])
+  const [suggested, setSuggested] = useState(null) // 搭配出的菜
+  const [picked, setPicked] = useState(new Set()) // 勾选要烹饪的菜
+  const [cookQueue, setCookQueue] = useState([]) // 待烹饪队列
+  const [cooking, setCooking] = useState(null) // 正在烹饪
+  const [cooked, setCooked] = useState([]) // 已做完计入热量的菜
   const [openRecipe, setOpenRecipe] = useState(null)
 
   const toolObj = tools.find((t) => t.id === tool)
@@ -49,9 +51,16 @@ export default function MainScreen({ tool, hasFridge, onReset }) {
       return next
     })
     setSuggested(null)
+    setPicked(new Set())
   }
 
-  // 搭配：挑出工具符合 + 食材齐全的食谱，按营养均衡度排序
+  const clearIngredients = () => {
+    setSelected(new Set())
+    setSuggested(null)
+    setPicked(new Set())
+  }
+
+  // 搭配：选出「工具符合 + 食材齐全」的所有菜，按营养均衡度排序
   const doMatch = () => {
     const matched = recipes.filter((r) => {
       if (!r.tools.includes(tool)) return false
@@ -60,6 +69,37 @@ export default function MainScreen({ tool, hasFridge, onReset }) {
     const score = (r) => r.nutrition.protein + r.nutrition.fiber * 1.5 - r.nutrition.fat
     matched.sort((a, b) => score(b) - score(a))
     setSuggested(matched)
+    setPicked(new Set())
+  }
+
+  const togglePick = (id) => {
+    setPicked((prev) => {
+      const next = new Set(prev)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
+  }
+
+  const pickedList = suggested ? suggested.filter((r) => picked.has(r.id)) : []
+  const pickedKcal = pickedList.reduce((s, r) => s + r.kcal, 0)
+
+  // 开始烹饪（支持一道或多道，排队依次做）
+  const startCook = (dishes) => {
+    if (!dishes.length) return
+    setCookQueue(dishes.slice(1))
+    setCooking(dishes[0])
+  }
+
+  const finishCook = () => {
+    setCooked((prev) => [...prev, cooking])
+    if (cookQueue.length > 0) {
+      setCooking(cookQueue[0])
+      setCookQueue(cookQueue.slice(1))
+    } else {
+      setCooking(null)
+      setPicked(new Set())
+    }
   }
 
   const totalKcal = cooked.reduce((sum, r) => sum + r.kcal, 0)
@@ -103,7 +143,12 @@ export default function MainScreen({ tool, hasFridge, onReset }) {
 
       {/* 食材选择区 */}
       <div className="section">
-        <h3 className="section-title">选食材（已选 {selected.size} 种，悬停 / 长按看信息）</h3>
+        <div className="section-head">
+          <h3 className="section-title">选食材（已选 {selected.size} 种，悬停 / 长按看信息）</h3>
+          {selected.size > 0 && (
+            <button className="btn btn-small" onClick={clearIngredients}>一键清空</button>
+          )}
+        </div>
         <div className="filter-bar">
           {categories.map((c) => (
             <button key={c} className={`chip ${category === c ? 'active' : ''}`} onClick={() => setCategory(c)}>
@@ -133,18 +178,19 @@ export default function MainScreen({ tool, hasFridge, onReset }) {
       {/* 搭配结果 */}
       {suggested !== null && (
         <div className="section">
-          <h3 className="section-title">按蛋白 / 碳水 / 脂肪 / 纤维，帮你搭配出（{suggested.length}）</h3>
+          <div className="section-head">
+            <h3 className="section-title">这些食材能做的菜（{suggested.length} 道，点菜名看做法）</h3>
+          </div>
           {suggested.length === 0 ? (
             <p className="empty-tip">这几种食材凑不出一道菜，再选几样试试～</p>
           ) : (
             <div className="recipe-list">
-              {suggested.map((r, idx) => (
+              {suggested.map((r) => (
                 <div key={r.id} className="recipe-card" onClick={() => setOpenRecipe(r)}>
                   <PixelIcon id={r.id} size={40} />
                   <div className="recipe-info">
                     <div className="recipe-name">
                       {r.name}
-                      {idx === 0 && <span className="tag">推荐</span>}
                       <span className="tag">{r.tag}</span>
                       {cooked.some((c) => c.id === r.id) && <span className="tag done">已做</span>}
                     </div>
@@ -167,16 +213,28 @@ export default function MainScreen({ tool, hasFridge, onReset }) {
                       ))}
                     </div>
                   </div>
-                  <div className="recipe-actions">
-                    <button
-                      className="btn btn-small"
-                      onClick={(e) => { e.stopPropagation(); setCooking(r) }}
-                    >
-                      烹饪
-                    </button>
-                  </div>
+                  <button
+                    className={`btn btn-small ${picked.has(r.id) ? 'picked' : ''}`}
+                    onClick={(e) => { e.stopPropagation(); togglePick(r.id) }}
+                  >
+                    {picked.has(r.id) ? '✓ 已选' : '选择'}
+                  </button>
                 </div>
               ))}
+            </div>
+          )}
+
+          {/* 已选菜 + 烹饪 */}
+          {suggested.length > 0 && (
+            <div className="cook-bar">
+              <span className="cook-bar-info">已选 {pickedList.length} 道 · 合计 {pickedKcal} kcal</span>
+              <button
+                className="btn btn-match"
+                disabled={pickedList.length === 0}
+                onClick={() => startCook(pickedList)}
+              >
+                烹饪（{pickedList.length}）
+              </button>
             </div>
           )}
         </div>
@@ -199,12 +257,7 @@ export default function MainScreen({ tool, hasFridge, onReset }) {
       </div>
 
       {openRecipe && <RecipeModal recipe={openRecipe} onClose={() => setOpenRecipe(null)} />}
-      {cooking && (
-        <CookingModal
-          recipe={cooking}
-          onClose={() => { setCooked((prev) => [...prev, cooking]); setCooking(null) }}
-        />
-      )}
+      {cooking && <CookingModal recipe={cooking} onClose={finishCook} />}
     </div>
   )
 }

@@ -568,6 +568,42 @@ body {
   margin: 8px 0 18px;
 }
 
+/* ===== 分区标题 + 一键清空 ===== */
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.section-head .section-title {
+  margin-bottom: 0;
+}
+
+/* ===== 烹饪选择栏 ===== */
+.cook-bar {
+  position: sticky;
+  bottom: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 16px;
+  padding: 12px;
+  background: var(--panel);
+  border: 3px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--shadow);
+  z-index: 50;
+}
+.cook-bar-info {
+  font-size: 14px;
+}
+.btn.picked {
+  background: var(--green);
+  color: #fff;
+}
+
 /* ===== 手机适配 ===== */
 @media (max-width: 600px) {
   .app {
