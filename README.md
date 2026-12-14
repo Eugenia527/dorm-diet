@@ -1,56 +1,66 @@
 # 宿舍减脂餐搭配 🍳
 
-一个像素画风格的宿舍减脂餐搭配平台，软件工程课程作业。
+> 一个像素画风格的宿舍减脂餐搭配平台 · 软件工程课程作业
 
-## 功能
+**在线演示**：https://eugenia527.github.io/dorm-diet/
 
-- 选工具（电煮锅 / 电饭煲 / 燃气灶 / 啥也没有）→ 选有无冰箱 → 选食材（悬停/长按看储存、卡路里、好处）
-- 「搭配一下」根据所选食材自由组合出所有能做的菜，按营养均衡度排序
-- 多选菜品 → 烹饪动画 → 成品展示 → 计入今日热量（可视化进度条）
-- **注册登录 + 立体小书记录本**：记录和分析每天吃的东西
+## ✨ 项目简介
 
-## 技术栈
+在宿舍想减脂，常常遇到三个问题：**工具少、不知道吃啥、食材买了不会存**。
 
-- React 18 + Vite（前端，部署在 GitHub Pages）
-- Supabase（后端：注册登录 + 数据库）
+本平台通过「选工具 → 选冰箱 → 选食材 → 搭配 → 烹饪 → 记录分析」的完整流程，帮宿舍党轻松搭出一顿健康减脂餐。
 
-## 运行
+## 🎯 核心功能
+
+- **宿舍场景化**：先选宿舍有的工具（电煮锅 / 电饭煲 / 燃气灶 / 啥也没有）和有没有冰箱，据此决定可用的食材和做法
+- **食材卡片**：内置 60 种食材，鼠标悬停 / 手机长按可查看「储存方式 + 时长 / 卡路里 / 好处」
+- **智能搭配**：根据所选食材自由组合生成所有能做的菜（单品 / 双拼 / 三拼），并按蛋白质、碳水、脂肪、膳食纤维的均衡度排序推荐
+- **烹饪流程**：多选菜品 → 烹饪进度条动画 → 像素风成品展示 → 计入一日热量（可视化进度条）
+- **注册登录 + 立体小书记录本**：CSS 3D 翻页效果，记录并分析每天吃的东西
+- **健康背书**：营养原则参考国家卫健委《成人肥胖食养指南（2024年版）》
+
+## 🛠 技术栈
+
+| 层 | 技术 |
+|---|---|
+| 前端 | React 18 + Vite，部署在 GitHub Pages |
+| 后端 | Supabase（Auth 注册登录 + Postgres 数据库 + RLS 行级安全） |
+| 视觉 | 像素画风：Zpix 中文像素字体 + OpenGameArt 16×16 食物像素图标 + 手绘 SVG 工具图标 |
+
+## 📁 项目结构
+
+```
+dorm-diet/
+├─ public/                 # favicon 等静态资源
+├─ src/
+│  ├─ assets/
+│  │  ├─ fonts/            # Zpix 中文像素字体
+│  │  └─ sprites/          # 188 个 16×16 食物像素图标
+│  ├─ components/          # 页面组件（登录、搭配、烹饪、立体书记录本）
+│  ├─ data/                # 食材、营养、菜名表、菜品生成器、建表 SQL
+│  ├─ lib/                 # Supabase 客户端 + 记录读写
+│  ├─ config.js            # Supabase 密钥
+│  ├─ App.jsx              # 主流程与登录态
+│  └─ index.css            # 像素风样式
+├─ index.html
+├─ package.json
+└─ vite.config.js
+```
+
+## 🚀 本地运行
 
 ```bash
 npm install
 npm run dev
 ```
 
-打包部署：
+## 🧩 关键设计
 
-```bash
-npm run build
-npm run deploy
-```
+- **菜品生成器**：不是固定食谱库，而是根据所选食材自由组合（单品 / 双拼 / 三拼），再叠加一层「菜名命名表」，常见搭配显示更自然的菜名
+- **营养均衡排序**：`均衡分 = 蛋白质 + 膳食纤维 × 1.5 − 脂肪`，得分高的排在前面并标记「推荐」
 
-## 后端配置（Supabase）
+## 🙏 参考与致谢
 
-1. 去 [supabase.com](https://supabase.com) 免费注册，新建一个项目
-2. 项目左侧 **Project Settings → API** 里找到两个值：
-   - `Project URL`（形如 `https://xxxx.supabase.co`）
-   - `anon public` key（很长一串）
-3. 把它们填到 `src/config.js` 里
-4. 在 **SQL Editor** 里粘贴运行 `src/data/schema.sql`，创建饮食记录表
-5. 建议在 **Authentication → Providers → Email** 里关掉 `Confirm email`（否则注册后要去邮箱点确认链接）
-6. 重新 `npm run build && npm run deploy`
-
-> 没填配置时，网站会自动进入「游客模式」（记录存在浏览器 localStorage 里），方便先演示。
-
-## 目录结构
-
-```
-src/
-├─ config.js        # Supabase 密钥（需要你填）
-├─ lib/
-│  ├─ supabase.js   # Supabase 客户端
-│  └─ records.js    # 记录读写（已登录写云，游客写本地）
-├─ data/            # 食材、营养、菜名、生成器、建表 SQL
-├─ components/      # 页面组件（登录、搭配、烹饪、立体书记录本）
-├─ App.jsx          # 主流程
-└─ index.css        # 像素风样式
-```
+- 国家卫健委《成人肥胖食养指南（2024年版）》——营养与搭配原则
+- OpenGameArt「[16x16 Food](https://opengameart.org/content/16x16-food)」——食物像素图标（CC0）
+- [Zpix](https://github.com/SolidZORO/zpix-pixel-font)——中文像素字体
