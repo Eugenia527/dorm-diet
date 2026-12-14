@@ -1,5 +1,6 @@
 import { ingredients } from './ingredients.js'
 import { NUTRITION } from './nutrition.js'
+import { DISH_NAMES } from './dishNames.js'
 
 const ingById = Object.fromEntries(ingredients.map((i) => [i.id, i]))
 
@@ -23,7 +24,7 @@ function make(ids, name, method, steps) {
   const s = sum(ids)
   return {
     id: key(ids),
-    name,
+    name: DISH_NAMES[key(ids)] || name,
     ingredients: ids,
     sprite: ids[0], // 图标用第一个食材
     kcal: R(s.kcal),
