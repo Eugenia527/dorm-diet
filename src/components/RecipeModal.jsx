@@ -9,7 +9,7 @@ export default function RecipeModal({ recipe, onClose }) {
         <button className="modal-close" onClick={onClose}>✕</button>
 
         <div className="modal-dish">
-          <PixelIcon id={recipe.id} size={88} />
+          <PixelIcon id={recipe.sprite} size={88} />
         </div>
         <div className="modal-title">
           <div className="modal-name">{recipe.name} <span className="tag">{recipe.tag}</span></div>

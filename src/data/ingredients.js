@@ -8,7 +8,7 @@ export const ingredients = [
   { id: 'carrot', name: '胡萝卜', emoji: '🥕', category: '蔬菜', kcal: '39', needsFridge: false, storage: '常温', storageDays: '7-14天', benefit: '胡萝卜素护眼' },
   { id: 'onion', name: '洋葱', emoji: '🧅', category: '蔬菜', kcal: '40', needsFridge: false, storage: '阴凉', storageDays: '15天+', benefit: '抗氧化、增香' },
   { id: 'radish', name: '白萝卜', emoji: '⚪', category: '蔬菜', kcal: '16', needsFridge: false, storage: '常温', storageDays: '7天', benefit: '助消化、通气' },
-  { id: 'pumpkin', name: '南瓜', emoji: '🎃', category: '蔬菜', kcal: '23', needsFridge: false, storage: '阴凉', storageDays: '1-2月', benefit: '高纤维、扛饿' },
+  { id: 'pumpkin', name: '南瓜', emoji: '🎃', category: '主食', kcal: '23', needsFridge: false, storage: '阴凉', storageDays: '1-2月', benefit: '高纤维、扛饿' },
   { id: 'yam', name: '山药', emoji: '🥔', category: '蔬菜', kcal: '57', needsFridge: false, storage: '阴凉', storageDays: '15天+', benefit: '健脾养胃' },
   { id: 'greenpepper', name: '青椒', emoji: '🫑', category: '蔬菜', kcal: '22', needsFridge: true, storage: '冷藏', storageDays: '7天', benefit: '维C高' },
   { id: 'bellpepper', name: '彩椒', emoji: '🫑', category: '蔬菜', kcal: '26', needsFridge: true, storage: '冷藏', storageDays: '5-7天', benefit: '维C高' },

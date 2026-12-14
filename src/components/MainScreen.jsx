@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { ingredients, categories } from '../data/ingredients.js'
-import { recipes } from '../data/recipes.js'
+import { generateDishes } from '../data/dishGen.js'
 import { tips } from '../data/tips.js'
 import { tools } from '../data/tools.js'
 import { ART } from '../data/pixelart.js'
@@ -26,11 +26,11 @@ export default function MainScreen({ tool, hasFridge, onReset }) {
   const [category, setCategory] = useState('全部')
   const [goal, setGoal] = useState(1400)
   const [showTips, setShowTips] = useState(false)
-  const [suggested, setSuggested] = useState(null) // 搭配出的菜
+  const [suggested, setSuggested] = useState(null) // 生成出的菜
   const [picked, setPicked] = useState(new Set()) // 勾选要烹饪的菜
-  const [cookQueue, setCookQueue] = useState([]) // 待烹饪队列
-  const [cooking, setCooking] = useState(null) // 正在烹饪
-  const [cooked, setCooked] = useState([]) // 已做完计入热量的菜
+  const [cookQueue, setCookQueue] = useState([])
+  const [cooking, setCooking] = useState(null)
+  const [cooked, setCooked] = useState([])
   const [openRecipe, setOpenRecipe] = useState(null)
 
   const toolObj = tools.find((t) => t.id === tool)
@@ -60,15 +60,10 @@ export default function MainScreen({ tool, hasFridge, onReset }) {
     setPicked(new Set())
   }
 
-  // 搭配：选出「工具符合 + 食材齐全」的所有菜，按营养均衡度排序
+  // 搭配：根据所选食材自由组合，生成所有能做的菜（已按营养均衡度排序）
   const doMatch = () => {
-    const matched = recipes.filter((r) => {
-      if (!r.tools.includes(tool)) return false
-      return r.ingredients.every((id) => selected.has(id))
-    })
-    const score = (r) => r.nutrition.protein + r.nutrition.fiber * 1.5 - r.nutrition.fat
-    matched.sort((a, b) => score(b) - score(a))
-    setSuggested(matched)
+    const dishes = generateDishes([...selected], tool)
+    setSuggested(dishes)
     setPicked(new Set())
   }
 
@@ -84,7 +79,6 @@ export default function MainScreen({ tool, hasFridge, onReset }) {
   const pickedList = suggested ? suggested.filter((r) => picked.has(r.id)) : []
   const pickedKcal = pickedList.reduce((s, r) => s + r.kcal, 0)
 
-  // 开始烹饪（支持一道或多道，排队依次做）
   const startCook = (dishes) => {
     if (!dishes.length) return
     setCookQueue(dishes.slice(1))
@@ -135,7 +129,7 @@ export default function MainScreen({ tool, hasFridge, onReset }) {
         {cooked.length > 0 && (
           <div className="cooked-list">
             {cooked.map((r, i) => (
-              <span key={i} className="chip grey"><PixelIcon id={r.id} size={16} /> {r.name}</span>
+              <span key={i} className="chip grey"><PixelIcon id={r.sprite} size={16} /> {r.name}</span>
             ))}
           </div>
         )}
@@ -179,18 +173,19 @@ export default function MainScreen({ tool, hasFridge, onReset }) {
       {suggested !== null && (
         <div className="section">
           <div className="section-head">
-            <h3 className="section-title">这些食材能做的菜（{suggested.length} 道，点菜名看做法）</h3>
+            <h3 className="section-title">能组合出的菜（{suggested.length} 道，已按均衡度排序，点菜名看做法）</h3>
           </div>
           {suggested.length === 0 ? (
-            <p className="empty-tip">这几种食材凑不出一道菜，再选几样试试～</p>
+            <p className="empty-tip">这几种食材在当前工具下凑不出菜，再选几样试试～</p>
           ) : (
             <div className="recipe-list">
-              {suggested.map((r) => (
+              {suggested.map((r, idx) => (
                 <div key={r.id} className="recipe-card" onClick={() => setOpenRecipe(r)}>
-                  <PixelIcon id={r.id} size={40} />
+                  <PixelIcon id={r.sprite} size={40} />
                   <div className="recipe-info">
                     <div className="recipe-name">
                       {r.name}
+                      {idx === 0 && <span className="tag">推荐</span>}
                       <span className="tag">{r.tag}</span>
                       {cooked.some((c) => c.id === r.id) && <span className="tag done">已做</span>}
                     </div>
