@@ -1,23 +1,18 @@
 # 宿舍减脂餐搭配 🍳
 
-一个像素画风格的宿舍减脂餐搭配小工具，软件工程课程作业。
+一个像素画风格的宿舍减脂餐搭配平台，软件工程课程作业。
 
-## 项目简介
+## 功能
 
-在宿舍想减脂，经常遇到三个问题：**工具少、不知道吃啥、食材买了不会存**。
-这个小工具帮你：
-
-1. 选一下宿舍有的工具（电煮锅 / 电饭煲 / 燃气灶 / 啥也没有）
-2. 选一下有没有冰箱（决定能存哪些食材）
-3. 从食材卡片里挑几样（鼠标悬停 / 手机长按能看到储存方式、卡路里和好处）
-4. 自动搭出能做的健康减脂餐，附分步烹饪教程
-
-食谱参考了国家卫健委《成人肥胖食养指南（2024年版）》的食养原则。
+- 选工具（电煮锅 / 电饭煲 / 燃气灶 / 啥也没有）→ 选有无冰箱 → 选食材（悬停/长按看储存、卡路里、好处）
+- 「搭配一下」根据所选食材自由组合出所有能做的菜，按营养均衡度排序
+- 多选菜品 → 烹饪动画 → 成品展示 → 计入今日热量（可视化进度条）
+- **注册登录 + 立体小书记录本**：记录和分析每天吃的东西
 
 ## 技术栈
 
-- React 18 + Vite
-- 纯前端，数据写在 `src/data/` 里，没有后端
+- React 18 + Vite（前端，部署在 GitHub Pages）
+- Supabase（后端：注册登录 + 数据库）
 
 ## 运行
 
@@ -26,19 +21,36 @@ npm install
 npm run dev
 ```
 
-打包：
+打包部署：
 
 ```bash
 npm run build
+npm run deploy
 ```
+
+## 后端配置（Supabase）
+
+1. 去 [supabase.com](https://supabase.com) 免费注册，新建一个项目
+2. 项目左侧 **Project Settings → API** 里找到两个值：
+   - `Project URL`（形如 `https://xxxx.supabase.co`）
+   - `anon public` key（很长一串）
+3. 把它们填到 `src/config.js` 里
+4. 在 **SQL Editor** 里粘贴运行 `src/data/schema.sql`，创建饮食记录表
+5. 建议在 **Authentication → Providers → Email** 里关掉 `Confirm email`（否则注册后要去邮箱点确认链接）
+6. 重新 `npm run build && npm run deploy`
+
+> 没填配置时，网站会自动进入「游客模式」（记录存在浏览器 localStorage 里），方便先演示。
 
 ## 目录结构
 
 ```
 src/
-├─ data/            # 食材、食谱、工具、小贴士数据
-├─ components/      # 页面组件
-├─ App.jsx          # 主流程（选工具 → 选冰箱 → 选食材配食谱）
-├─ index.css        # 像素风样式
-└─ main.jsx         # 入口
+├─ config.js        # Supabase 密钥（需要你填）
+├─ lib/
+│  ├─ supabase.js   # Supabase 客户端
+│  └─ records.js    # 记录读写（已登录写云，游客写本地）
+├─ data/            # 食材、营养、菜名、生成器、建表 SQL
+├─ components/      # 页面组件（登录、搭配、烹饪、立体书记录本）
+├─ App.jsx          # 主流程
+└─ index.css        # 像素风样式
 ```

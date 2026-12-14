@@ -4,34 +4,36 @@ import { generateDishes } from '../data/dishGen.js'
 import { tips } from '../data/tips.js'
 import { tools } from '../data/tools.js'
 import { ART } from '../data/pixelart.js'
+import { saveRecord } from '../lib/records.js'
 import IngredientCard from './IngredientCard.jsx'
 import PixelIcon from './PixelIcon.jsx'
 import PixelArt from './PixelArt.jsx'
 import RecipeModal from './RecipeModal.jsx'
 import CookingModal from './CookingModal.jsx'
+import DiaryBook from './DiaryBook.jsx'
 
 const TOOL_ART = { electricpot: ART.pot, ricecooker: ART.ricecooker, gasstove: ART.stove, none: ART.none }
 
-// 营养四项的展示配置
 const NUTRI = [
-  { key: 'protein', label: '蛋白', color: '#86a269' },
-  { key: 'carbs', label: '碳水', color: '#d8b464' },
-  { key: 'fat', label: '脂肪', color: '#bb6a55' },
-  { key: 'fiber', label: '纤维', color: '#7f9aa8' },
+  { key: 'protein', label: '蛋白', color: '#8fb996' },
+  { key: 'carbs', label: '碳水', color: '#d9c07a' },
+  { key: 'fat', label: '脂肪', color: '#c98a86' },
+  { key: 'fiber', label: '纤维', color: '#8fa6c0' },
 ]
 const NUTRI_MAX = { protein: 40, carbs: 60, fat: 20, fiber: 10 }
 
-export default function MainScreen({ tool, hasFridge, onReset }) {
+export default function MainScreen({ tool, hasFridge, onReset, user, onLogout }) {
   const [selected, setSelected] = useState(new Set())
   const [category, setCategory] = useState('全部')
   const [goal, setGoal] = useState(1400)
   const [showTips, setShowTips] = useState(false)
-  const [suggested, setSuggested] = useState(null) // 生成出的菜
-  const [picked, setPicked] = useState(new Set()) // 勾选要烹饪的菜
+  const [suggested, setSuggested] = useState(null)
+  const [picked, setPicked] = useState(new Set())
   const [cookQueue, setCookQueue] = useState([])
   const [cooking, setCooking] = useState(null)
   const [cooked, setCooked] = useState([])
   const [openRecipe, setOpenRecipe] = useState(null)
+  const [showDiary, setShowDiary] = useState(false)
 
   const toolObj = tools.find((t) => t.id === tool)
 
@@ -60,7 +62,6 @@ export default function MainScreen({ tool, hasFridge, onReset }) {
     setPicked(new Set())
   }
 
-  // 搭配：根据所选食材自由组合，生成所有能做的菜（已按营养均衡度排序）
   const doMatch = () => {
     const dishes = generateDishes([...selected], tool)
     setSuggested(dishes)
@@ -85,8 +86,18 @@ export default function MainScreen({ tool, hasFridge, onReset }) {
     setCooking(dishes[0])
   }
 
-  const finishCook = () => {
-    setCooked((prev) => [...prev, cooking])
+  // 一道菜做完：计入本地 + 保存到记录本（Supabase 或游客 localStorage）
+  const finishCook = async () => {
+    const done = cooking
+    setCooked((prev) => [...prev, done])
+    await saveRecord(user, {
+      name: done.name,
+      kcal: done.kcal,
+      protein: done.nutrition.protein,
+      carbs: done.nutrition.carbs,
+      fat: done.nutrition.fat,
+      fiber: done.nutrition.fiber,
+    })
     if (cookQueue.length > 0) {
       setCooking(cookQueue[0])
       setCookQueue(cookQueue.slice(1))
@@ -107,7 +118,11 @@ export default function MainScreen({ tool, hasFridge, onReset }) {
           {' · '}
           <PixelArt map={hasFridge ? ART.fridge : ART.nofridge} size={18} /> {hasFridge ? '有冰箱' : '无冰箱'}
         </div>
-        <button className="btn btn-small" onClick={onReset}>重新开始</button>
+        <div className="header-actions">
+          <button className="btn btn-small" onClick={() => setShowDiary(true)}>记录本</button>
+          <button className="btn btn-small" onClick={onReset}>重新开始</button>
+          {user !== 'guest' && <button className="btn btn-small" onClick={onLogout}>退出</button>}
+        </div>
       </div>
 
       {/* 热量目标 */}
@@ -219,7 +234,6 @@ export default function MainScreen({ tool, hasFridge, onReset }) {
             </div>
           )}
 
-          {/* 已选菜 + 烹饪 */}
           {suggested.length > 0 && (
             <div className="cook-bar">
               <span className="cook-bar-info">已选 {pickedList.length} 道 · 合计 {pickedKcal} kcal</span>
@@ -253,6 +267,7 @@ export default function MainScreen({ tool, hasFridge, onReset }) {
 
       {openRecipe && <RecipeModal recipe={openRecipe} onClose={() => setOpenRecipe(null)} />}
       {cooking && <CookingModal recipe={cooking} onClose={finishCook} />}
+      {showDiary && <DiaryBook user={user} onClose={() => setShowDiary(false)} />}
     </div>
   )
 }

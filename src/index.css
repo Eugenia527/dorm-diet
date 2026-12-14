@@ -623,3 +623,146 @@ body {
     flex-wrap: wrap;
   }
 }
+
+/* ===== 登录 / 注册 ===== */
+.auth-screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+}
+.auth-card {
+  width: 320px;
+  max-width: 90vw;
+  background: var(--panel);
+  border: 3px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--shadow);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.auth-tabs {
+  display: flex;
+  gap: 8px;
+}
+.auth-input {
+  width: 100%;
+  padding: 10px;
+  border: 2px solid var(--ink);
+  background: #fff;
+  font-family: inherit;
+  font-size: 14px;
+  margin-bottom: 10px;
+  border-radius: 0;
+}
+.auth-err {
+  color: var(--red-d);
+  font-size: 12px;
+  margin: 0 0 8px;
+}
+.auth-hint {
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+.btn-link {
+  background: none;
+  border: none;
+  color: var(--green-d);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 13px;
+  text-decoration: underline;
+}
+
+/* ===== 主界面头部按钮 ===== */
+.header-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+/* ===== 立体小书记录本 ===== */
+.diary {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  perspective: 1500px;
+}
+.book {
+  position: relative;
+  width: 340px;
+  max-width: 90vw;
+  height: 440px;
+  transform-style: preserve-3d;
+}
+.book-page {
+  position: absolute;
+  inset: 0;
+  background: #fdfcff;
+  border: 3px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--shadow);
+  padding: 20px 16px;
+  overflow-y: auto;
+  font-size: 13px;
+  color: var(--ink);
+}
+.book-cover {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #8a72c0, #5b4a8a);
+  border: 3px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--shadow);
+  transform-origin: left center;
+  transition: transform 0.9s ease;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: #fff;
+  backface-visibility: hidden;
+}
+.book.open .book-cover {
+  transform: rotateY(-150deg);
+}
+.cover-title {
+  font-size: 20px;
+}
+.cover-sub {
+  font-size: 13px;
+  opacity: 0.9;
+}
+.page-title {
+  font-size: 16px;
+  font-weight: bold;
+  margin-bottom: 10px;
+}
+.page-kcal {
+  color: var(--green-d);
+  margin-bottom: 8px;
+}
+.record-list {
+  margin: 0 0 12px;
+  padding-left: 18px;
+}
+.record-list li {
+  margin: 5px 0;
+}
+.analysis {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  border-top: 2px dashed var(--ink);
+  padding-top: 10px;
+}
+.an-item {
+  font-size: 12px;
+}
+.diary-actions {
+  display: flex;
+  gap: 10px;
+}
