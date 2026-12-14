@@ -7,7 +7,6 @@ export default function IngredientCard({ ing, selected, onToggle }) {
   const pressTimer = useRef(null)
   const longPressed = useRef(false)
 
-  // 长按（500ms）触发，用于手机端
   const startPress = () => {
     longPressed.current = false
     pressTimer.current = setTimeout(() => {
@@ -18,11 +17,7 @@ export default function IngredientCard({ ing, selected, onToggle }) {
   const cancelPress = () => clearTimeout(pressTimer.current)
 
   const handleClick = () => {
-    // 长按后松手，不触发选中
-    if (longPressed.current) {
-      longPressed.current = false
-      return
-    }
+    if (longPressed.current) { longPressed.current = false; return }
     setShowInfo(false)
     onToggle(ing.id)
   }
@@ -37,15 +32,15 @@ export default function IngredientCard({ ing, selected, onToggle }) {
       onPointerUp={cancelPress}
       onPointerLeave={cancelPress}
     >
-      <PixelIcon emoji={ing.emoji} size={34} />
+      <PixelIcon id={ing.id} size={34} />
       <span className="ing-name">{ing.name}</span>
       {selected && <span className="ing-check">✓</span>}
 
       {showInfo && (
         <div className="ing-tooltip">
-          <div className="tt-line">📦 {ing.storage} · 能放 {ing.storageDays}</div>
-          <div className="tt-line">🔥 {ing.kcal} kcal</div>
-          <div className="tt-line">💚 {ing.benefit}</div>
+          <div className="tt-line">储存：{ing.storage} · {ing.storageDays}</div>
+          <div className="tt-line">热量：{ing.kcal} kcal</div>
+          <div className="tt-line">好处：{ing.benefit}</div>
         </div>
       )}
     </div>

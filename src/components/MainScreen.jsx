@@ -3,20 +3,36 @@ import { ingredients, categories } from '../data/ingredients.js'
 import { recipes } from '../data/recipes.js'
 import { tips } from '../data/tips.js'
 import { tools } from '../data/tools.js'
+import { ART } from '../data/pixelart.js'
 import IngredientCard from './IngredientCard.jsx'
 import PixelIcon from './PixelIcon.jsx'
+import PixelArt from './PixelArt.jsx'
 import RecipeModal from './RecipeModal.jsx'
+import CookingModal from './CookingModal.jsx'
+
+const TOOL_ART = { electricpot: ART.pot, ricecooker: ART.ricecooker, gasstove: ART.stove, none: ART.none }
+
+// 营养四项的展示配置
+const NUTRI = [
+  { key: 'protein', label: '蛋白', color: '#86a269' },
+  { key: 'carbs', label: '碳水', color: '#d8b464' },
+  { key: 'fat', label: '脂肪', color: '#bb6a55' },
+  { key: 'fiber', label: '纤维', color: '#7f9aa8' },
+]
+const NUTRI_MAX = { protein: 40, carbs: 60, fat: 20, fiber: 10 }
 
 export default function MainScreen({ tool, hasFridge, onReset }) {
   const [selected, setSelected] = useState(new Set())
   const [category, setCategory] = useState('全部')
   const [goal, setGoal] = useState(1400)
   const [showTips, setShowTips] = useState(false)
+  const [suggested, setSuggested] = useState(null)
+  const [cooking, setCooking] = useState(null)
+  const [cooked, setCooked] = useState([])
   const [openRecipe, setOpenRecipe] = useState(null)
 
   const toolObj = tools.find((t) => t.id === tool)
 
-  // 根据「有无冰箱 + 类别」过滤食材
   const visibleIngredients = useMemo(() => {
     return ingredients.filter((ing) => {
       if (!hasFridge && ing.needsFridge) return false
@@ -32,37 +48,35 @@ export default function MainScreen({ tool, hasFridge, onReset }) {
       else next.add(id)
       return next
     })
+    setSuggested(null)
   }
 
-  // 匹配：工具符合 + 所需食材都选齐了，全部列出来（一顿可以多道）
-  const matched = useMemo(() => {
-    return recipes.filter((r) => {
+  // 搭配：挑出工具符合 + 食材齐全的食谱，按营养均衡度排序
+  const doMatch = () => {
+    const matched = recipes.filter((r) => {
       if (!r.tools.includes(tool)) return false
       return r.ingredients.every((id) => selected.has(id))
     })
-  }, [selected, tool])
+    const score = (r) => r.nutrition.protein + r.nutrition.fiber * 1.5 - r.nutrition.fat
+    matched.sort((a, b) => score(b) - score(a))
+    setSuggested(matched)
+  }
 
-  // 差一样食材就能做的，提示还缺什么
-  const nearMiss = useMemo(() => {
-    return recipes.filter((r) => {
-      if (!r.tools.includes(tool)) return false
-      const missing = r.ingredients.filter((id) => !selected.has(id))
-      return missing.length === 1
-    })
-  }, [selected, tool])
-
-  const totalKcal = matched.reduce((sum, r) => sum + r.kcal, 0)
+  const totalKcal = cooked.reduce((sum, r) => sum + r.kcal, 0)
+  const pct = Math.min(100, Math.round((totalKcal / goal) * 100))
 
   return (
     <div className="screen main-screen">
       <div className="main-header">
         <div className="header-info">
-          工具：{toolObj.emoji} {toolObj.name} · {hasFridge ? '🧊 有冰箱' : '🚫 无冰箱'}
+          工具：<PixelArt map={TOOL_ART[tool]} size={18} /> {toolObj.name}
+          {' · '}
+          <PixelArt map={hasFridge ? ART.fridge : ART.nofridge} size={18} /> {hasFridge ? '有冰箱' : '无冰箱'}
         </div>
         <button className="btn btn-small" onClick={onReset}>重新开始</button>
       </div>
 
-      {/* 热量目标（参考卫健委的分档） */}
+      {/* 热量目标 */}
       <div className="goal-bar">
         <span>今日热量目标</span>
         {[1200, 1400, 1600].map((g) => (
@@ -70,12 +84,26 @@ export default function MainScreen({ tool, hasFridge, onReset }) {
             {g} kcal
           </button>
         ))}
-        <span className="goal-progress">已选食谱合计 {totalKcal} / {goal} kcal</span>
+      </div>
+
+      {/* 一日摄入可视化进度条 */}
+      <div className="calorie-bar">
+        <div className="calorie-label">今日已摄入 {totalKcal} / {goal} kcal</div>
+        <div className="progress-wrap">
+          <div className="progress-bar" style={{ width: `${pct}%` }} />
+        </div>
+        {cooked.length > 0 && (
+          <div className="cooked-list">
+            {cooked.map((r, i) => (
+              <span key={i} className="chip grey"><PixelIcon id={r.id} size={16} /> {r.name}</span>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* 食材选择区 */}
       <div className="section">
-        <h3 className="section-title">🥬 选食材（已选 {selected.size} 种，鼠标悬停 / 长按看储存信息）</h3>
+        <h3 className="section-title">选食材（已选 {selected.size} 种，悬停 / 长按看信息）</h3>
         <div className="filter-bar">
           {categories.map((c) => (
             <button key={c} className={`chip ${category === c ? 'active' : ''}`} onClick={() => setCategory(c)}>
@@ -95,41 +123,69 @@ export default function MainScreen({ tool, hasFridge, onReset }) {
         </div>
       </div>
 
-      {/* 匹配食谱区：选什么给什么，一顿可多道 */}
-      <div className="section">
-        <h3 className="section-title">🍳 这些食材能做的食谱（{matched.length} 道，可多道一起搭）</h3>
-        {matched.length === 0 ? (
-          <p className="empty-tip">还没凑够一道菜，先多选几样食材吧～</p>
-        ) : (
-          <div className="recipe-list">
-            {matched.map((r) => (
-              <div key={r.id} className="recipe-card" onClick={() => setOpenRecipe(r)}>
-                <PixelIcon emoji={r.emoji} size={30} />
-                <div className="recipe-info">
-                  <div className="recipe-name">{r.name} <span className="tag">{r.tag}</span></div>
-                  <div className="recipe-meta">🔥 {r.kcal} kcal · ⏱ {r.time}</div>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-
-        {nearMiss.length > 0 && (
-          <div className="near-miss">
-            <span>还差 1 样就能做：</span>
-            {nearMiss.map((r) => {
-              const missId = r.ingredients.find((id) => !selected.has(id))
-              const missIng = ingredients.find((i) => i.id === missId)
-              return <span key={r.id} className="chip grey">{r.name}（缺 {missIng.name}）</span>
-            })}
-          </div>
-        )}
+      {/* 搭配按钮 */}
+      <div className="match-bar">
+        <button className="btn btn-match" disabled={selected.size === 0} onClick={doMatch}>
+          搭配一下
+        </button>
       </div>
+
+      {/* 搭配结果 */}
+      {suggested !== null && (
+        <div className="section">
+          <h3 className="section-title">按蛋白 / 碳水 / 脂肪 / 纤维，帮你搭配出（{suggested.length}）</h3>
+          {suggested.length === 0 ? (
+            <p className="empty-tip">这几种食材凑不出一道菜，再选几样试试～</p>
+          ) : (
+            <div className="recipe-list">
+              {suggested.map((r, idx) => (
+                <div key={r.id} className="recipe-card" onClick={() => setOpenRecipe(r)}>
+                  <PixelIcon id={r.id} size={40} />
+                  <div className="recipe-info">
+                    <div className="recipe-name">
+                      {r.name}
+                      {idx === 0 && <span className="tag">推荐</span>}
+                      <span className="tag">{r.tag}</span>
+                      {cooked.some((c) => c.id === r.id) && <span className="tag done">已做</span>}
+                    </div>
+                    <div className="recipe-meta">{r.kcal} kcal · {r.time}</div>
+                    <div className="nutri-row">
+                      {NUTRI.map((n) => (
+                        <div key={n.key} className="nutri-item">
+                          <span>{n.label}</span>
+                          <div className="nutri-bar">
+                            <div
+                              className="nutri-fill"
+                              style={{
+                                width: `${Math.min(100, (r.nutrition[n.key] / NUTRI_MAX[n.key]) * 100)}%`,
+                                background: n.color,
+                              }}
+                            />
+                          </div>
+                          <span>{r.nutrition[n.key]}g</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="recipe-actions">
+                    <button
+                      className="btn btn-small"
+                      onClick={(e) => { e.stopPropagation(); setCooking(r) }}
+                    >
+                      烹饪
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
 
       {/* 卫健委小贴士 */}
       <div className="tips-section">
         <button className="btn btn-small" onClick={() => setShowTips(!showTips)}>
-          📖 卫健委小贴士 {showTips ? '▲' : '▼'}
+          卫健委小贴士 {showTips ? '▲' : '▼'}
         </button>
         {showTips && (
           <div className="tips-list">
@@ -143,6 +199,12 @@ export default function MainScreen({ tool, hasFridge, onReset }) {
       </div>
 
       {openRecipe && <RecipeModal recipe={openRecipe} onClose={() => setOpenRecipe(null)} />}
+      {cooking && (
+        <CookingModal
+          recipe={cooking}
+          onClose={() => { setCooked((prev) => [...prev, cooking]); setCooking(null) }}
+        />
+      )}
     </div>
   )
 }

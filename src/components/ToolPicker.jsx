@@ -1,5 +1,8 @@
 import { tools } from '../data/tools.js'
-import PixelIcon from './PixelIcon.jsx'
+import PixelArt from './PixelArt.jsx'
+import { ART } from '../data/pixelart.js'
+
+const artMap = { electricpot: ART.pot, ricecooker: ART.ricecooker, gasstove: ART.stove, none: ART.none }
 
 export default function ToolPicker({ onPick, onBack }) {
   return (
@@ -8,7 +11,7 @@ export default function ToolPicker({ onPick, onBack }) {
       <div className="card-grid">
         {tools.map((t) => (
           <button key={t.id} className="option-card" onClick={() => onPick(t.id)}>
-            <PixelIcon emoji={t.emoji} size={44} />
+            <PixelArt map={artMap[t.id]} size={44} />
             <span className="option-name">{t.name}</span>
             <span className="option-desc">{t.desc}</span>
           </button>

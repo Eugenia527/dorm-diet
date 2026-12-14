@@ -1,35 +1,22 @@
-import { useEffect, useRef } from 'react'
+import { spriteUrl } from '../data/sprites.js'
 
-// 把 emoji 画到低分辨率画布上，再用 image-rendering: pixelated 放大，
-// 就能得到像素画效果。PIXEL 越小越"像素"。
-const PIXEL = 16
-
-export default function PixelIcon({ emoji, size = 32 }) {
-  const ref = useRef(null)
-
-  useEffect(() => {
-    const canvas = ref.current
-    const ctx = canvas.getContext('2d')
-    ctx.clearRect(0, 0, PIXEL, PIXEL)
-    ctx.font = `${PIXEL - 1}px "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif`
-    ctx.textAlign = 'center'
-    ctx.textBaseline = 'middle'
-    ctx.fillText(emoji, PIXEL / 2, PIXEL / 2 + 1)
-  }, [emoji])
-
+// 像素图标：根据 id 查找对应的食物像素图并放大显示
+export default function PixelIcon({ id, size = 32 }) {
+  const url = spriteUrl(id)
+  if (!url) {
+    return (
+      <span className="pixel-tile" style={{ width: size, height: size, fontSize: Math.round(size * 0.5) }}>
+        ·
+      </span>
+    )
+  }
   return (
-    <canvas
-      ref={ref}
-      width={PIXEL}
-      height={PIXEL}
-      style={{
-        width: size,
-        height: size,
-        imageRendering: 'pixelated',
-        display: 'inline-block',
-        verticalAlign: 'middle',
-      }}
-      aria-hidden="true"
+    <img
+      src={url}
+      alt=""
+      width={size}
+      height={size}
+      style={{ imageRendering: 'pixelated', display: 'inline-block', verticalAlign: 'middle' }}
     />
   )
 }

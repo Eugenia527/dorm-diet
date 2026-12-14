@@ -1,20 +1,19 @@
 import { ingredients } from '../data/ingredients.js'
 import PixelIcon from './PixelIcon.jsx'
 
-// 食谱详情弹窗：像素风菜品图 + 食材 + 分步教程
+// 食谱详情弹窗：像素菜品图 + 食材 + 分步教程
 export default function RecipeModal({ recipe, onClose }) {
   return (
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal" onClick={(e) => e.stopPropagation()}>
         <button className="modal-close" onClick={onClose}>✕</button>
 
-        {/* 生成的菜品，像素风展示 */}
         <div className="modal-dish">
-          <PixelIcon emoji={recipe.emoji} size={88} />
+          <PixelIcon id={recipe.id} size={88} />
         </div>
         <div className="modal-title">
           <div className="modal-name">{recipe.name} <span className="tag">{recipe.tag}</span></div>
-          <div className="recipe-meta">🔥 {recipe.kcal} kcal · ⏱ {recipe.time}</div>
+          <div className="recipe-meta">{recipe.kcal} kcal · {recipe.time}</div>
         </div>
 
         <div className="modal-body">
@@ -25,7 +24,7 @@ export default function RecipeModal({ recipe, onClose }) {
                 const ing = ingredients.find((i) => i.id === id)
                 return (
                   <span key={id} className="chip">
-                    <PixelIcon emoji={ing.emoji} size={20} /> {ing.name}
+                    <PixelIcon id={ing.id} size={18} /> {ing.name}
                   </span>
                 )
               })}
