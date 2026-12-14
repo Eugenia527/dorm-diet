@@ -9,21 +9,21 @@
 
 /* ===== 星露谷风 · 低饱和暖色配色 ===== */
 :root {
-  --bg: #e9dfc9;
-  --bg2: #ddd0b0;
-  --panel: #f5ecd9;
-  --panel2: #ece0c4;
-  --ink: #4a3d2e;
-  --ink-soft: #7d6f5c;
-  --green: #86a269;
-  --green-d: #667f4d;
-  --red: #bb6a55;
-  --red-d: #94503f;
-  --yellow: #d8b464;
-  --yellow-d: #b3934e;
-  --blue: #7f9aa8;
-  --wood: #a9805a;
-  --shadow: rgba(74, 61, 46, 0.32);
+  --bg: #eae3f5;
+  --bg2: #d9cde9;
+  --panel: #f7f4fb;
+  --panel2: #efe8f8;
+  --ink: #463f5a;
+  --ink-soft: #7c7490;
+  --green: #9a85c9;
+  --green-d: #7d68b0;
+  --red: #b8779e;
+  --red-d: #9a5f85;
+  --yellow: #c9b6e8;
+  --yellow-d: #b3a0d6;
+  --blue: #8ea3c0;
+  --wood: #9a85b8;
+  --shadow: rgba(70, 63, 90, 0.30);
 }
 
 * {
@@ -34,8 +34,8 @@ body {
   margin: 0;
   background-color: var(--bg);
   background-image:
-    repeating-linear-gradient(0deg, rgba(74, 61, 46, 0.035) 0 1px, transparent 1px 22px),
-    repeating-linear-gradient(90deg, rgba(74, 61, 46, 0.035) 0 1px, transparent 1px 22px);
+    repeating-linear-gradient(0deg, rgba(70, 63, 90, 0.04) 0 1px, transparent 1px 22px),
+    repeating-linear-gradient(90deg, rgba(70, 63, 90, 0.04) 0 1px, transparent 1px 22px);
   color: var(--ink);
   font-family: 'Zpix', 'Microsoft YaHei', monospace;
   font-size: 15px;
@@ -77,8 +77,8 @@ body {
   box-shadow: 0 0 0 var(--shadow);
 }
 .btn:disabled {
-  background: #c9bda4;
-  color: #8d8271;
+  background: #d5cce6;
+  color: #948bb0;
   cursor: not-allowed;
   box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.15);
 }
@@ -98,7 +98,7 @@ body {
   align-items: center;
   justify-content: center;
   vertical-align: middle;
-  background: linear-gradient(180deg, #fbf3e2, #e6d8b8);
+  background: linear-gradient(180deg, #faf7fd, #e6dff2);
   border: 2px solid var(--ink);
   box-shadow: inset 2px 2px 0 rgba(255, 255, 255, 0.5), inset -2px -2px 0 rgba(0, 0, 0, 0.12), 2px 2px 0 var(--shadow);
 }
@@ -276,7 +276,7 @@ body {
   background: var(--yellow);
 }
 .chip.grey {
-  background: #e3d9c0;
+  background: #e6dff2;
   color: var(--ink-soft);
   cursor: default;
 }
@@ -322,14 +322,14 @@ body {
   padding: 10px 6px 8px;
   background: var(--panel);
   border: 2px solid var(--ink);
-  box-shadow: 3px 3px 0 rgba(74, 61, 46, 0.18);
+  box-shadow: 3px 3px 0 rgba(70, 63, 90, 0.18);
   border-radius: 0;
   cursor: pointer;
   user-select: none;
   touch-action: manipulation;
 }
 .ing-card.selected {
-  background: #e4edc9;
+  background: #e8e0f5;
   border-color: var(--green-d);
   box-shadow: 3px 3px 0 var(--green);
 }
@@ -393,7 +393,7 @@ body {
   cursor: pointer;
 }
 .recipe-card:hover {
-  background: #faf3e2;
+  background: #faf8fd;
 }
 .recipe-info {
   flex: 1;
@@ -479,7 +479,7 @@ body {
 .modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(43, 34, 23, 0.55);
+  background: rgba(46, 40, 60, 0.55);
   display: flex;
   align-items: center;
   justify-content: center;
