@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import PixelIcon from './PixelIcon.jsx'
 
 // 食材卡片：电脑鼠标悬停 / 手机长按都会弹出储存信息
 export default function IngredientCard({ ing, selected, onToggle }) {
@@ -36,7 +37,7 @@ export default function IngredientCard({ ing, selected, onToggle }) {
       onPointerUp={cancelPress}
       onPointerLeave={cancelPress}
     >
-      <span className="ing-emoji">{ing.emoji}</span>
+      <PixelIcon emoji={ing.emoji} size={34} />
       <span className="ing-name">{ing.name}</span>
       {selected && <span className="ing-check">✓</span>}
 

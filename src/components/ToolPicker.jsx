@@ -1,4 +1,5 @@
 import { tools } from '../data/tools.js'
+import PixelIcon from './PixelIcon.jsx'
 
 export default function ToolPicker({ onPick, onBack }) {
   return (
@@ -7,7 +8,7 @@ export default function ToolPicker({ onPick, onBack }) {
       <div className="card-grid">
         {tools.map((t) => (
           <button key={t.id} className="option-card" onClick={() => onPick(t.id)}>
-            <span className="option-emoji">{t.emoji}</span>
+            <PixelIcon emoji={t.emoji} size={44} />
             <span className="option-name">{t.name}</span>
             <span className="option-desc">{t.desc}</span>
           </button>

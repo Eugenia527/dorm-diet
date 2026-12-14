@@ -4,6 +4,7 @@ import { recipes } from '../data/recipes.js'
 import { tips } from '../data/tips.js'
 import { tools } from '../data/tools.js'
 import IngredientCard from './IngredientCard.jsx'
+import PixelIcon from './PixelIcon.jsx'
 import RecipeModal from './RecipeModal.jsx'
 
 export default function MainScreen({ tool, hasFridge, onReset }) {
@@ -33,7 +34,7 @@ export default function MainScreen({ tool, hasFridge, onReset }) {
     })
   }
 
-  // 匹配：工具符合 + 所需食材都选齐了
+  // 匹配：工具符合 + 所需食材都选齐了，全部列出来（一顿可以多道）
   const matched = useMemo(() => {
     return recipes.filter((r) => {
       if (!r.tools.includes(tool)) return false
@@ -41,7 +42,7 @@ export default function MainScreen({ tool, hasFridge, onReset }) {
     })
   }, [selected, tool])
 
-  // 差一样食材就能做的
+  // 差一样食材就能做的，提示还缺什么
   const nearMiss = useMemo(() => {
     return recipes.filter((r) => {
       if (!r.tools.includes(tool)) return false
@@ -94,16 +95,16 @@ export default function MainScreen({ tool, hasFridge, onReset }) {
         </div>
       </div>
 
-      {/* 匹配食谱区 */}
+      {/* 匹配食谱区：选什么给什么，一顿可多道 */}
       <div className="section">
-        <h3 className="section-title">🍳 能做的食谱（{matched.length}）</h3>
+        <h3 className="section-title">🍳 这些食材能做的食谱（{matched.length} 道，可多道一起搭）</h3>
         {matched.length === 0 ? (
           <p className="empty-tip">还没凑够一道菜，先多选几样食材吧～</p>
         ) : (
           <div className="recipe-list">
             {matched.map((r) => (
               <div key={r.id} className="recipe-card" onClick={() => setOpenRecipe(r)}>
-                <span className="recipe-emoji">{r.emoji}</span>
+                <PixelIcon emoji={r.emoji} size={30} />
                 <div className="recipe-info">
                   <div className="recipe-name">{r.name} <span className="tag">{r.tag}</span></div>
                   <div className="recipe-meta">🔥 {r.kcal} kcal · ⏱ {r.time}</div>

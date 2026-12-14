@@ -137,9 +137,6 @@ body {
   transform: translate(4px, 4px);
   box-shadow: 0 0 0 var(--ink);
 }
-.option-emoji {
-  font-size: 42px;
-}
 .option-name {
   font-size: 18px;
   font-weight: bold;
@@ -249,9 +246,6 @@ body {
   border-color: var(--green);
   box-shadow: 3px 3px 0 var(--green);
 }
-.ing-emoji {
-  font-size: 30px;
-}
 .ing-name {
   font-size: 13px;
 }
@@ -302,9 +296,6 @@ body {
 }
 .recipe-card:hover {
   background: #fff;
-}
-.recipe-emoji {
-  font-size: 28px;
 }
 .recipe-name {
   font-weight: bold;
@@ -363,6 +354,7 @@ body {
   padding: 16px;
 }
 .modal {
+  position: relative;
   background: var(--panel);
   border: 3px solid var(--ink);
   box-shadow: 6px 6px 0 var(--ink);
@@ -371,19 +363,18 @@ body {
   max-height: 82vh;
   overflow-y: auto;
 }
-.modal-header {
+.modal-dish {
   display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 16px;
-  border-bottom: 2px solid var(--ink);
-  position: relative;
+  justify-content: center;
+  padding: 24px 16px 8px;
 }
-.modal-emoji {
-  font-size: 36px;
+.modal-title {
+  text-align: center;
+  padding: 0 16px 12px;
+  border-bottom: 2px solid var(--ink);
 }
 .modal-name {
-  font-size: 18px;
+  font-size: 20px;
   font-weight: bold;
 }
 .modal-close {
