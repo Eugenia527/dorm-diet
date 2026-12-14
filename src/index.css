@@ -766,3 +766,85 @@ body {
   display: flex;
   gap: 10px;
 }
+.day-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.nav-btn {
+  border: 2px solid var(--ink);
+  background: var(--panel);
+  cursor: pointer;
+  width: 26px;
+  height: 26px;
+  font-family: inherit;
+  font-size: 12px;
+}
+.nav-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.day-label {
+  font-size: 13px;
+  font-weight: bold;
+}
+.chart {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 12px;
+  border-top: 2px dashed var(--ink);
+  padding-top: 10px;
+}
+.chart-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+}
+.chart-label {
+  width: 30px;
+  text-align: right;
+}
+.chart-track {
+  flex: 1;
+  height: 10px;
+  background: var(--panel2);
+  border: 1px solid var(--ink);
+}
+.chart-fill {
+  height: 100%;
+}
+.chart-val {
+  width: 34px;
+  text-align: right;
+}
+
+/* ===== 界面细节：悬停 / 动画 ===== */
+.ing-card:hover,
+.option-card:hover {
+  transform: translateY(-2px);
+}
+.recipe-card:hover {
+  transform: translateX(2px);
+}
+.ing-card,
+.option-card,
+.recipe-card {
+  transition: transform 0.1s;
+}
+.cooking-modal .modal-dish img {
+  animation: cook-bounce 0.6s ease-in-out infinite alternate;
+}
+@keyframes cook-bounce {
+  from { transform: translateY(0); }
+  to { transform: translateY(-8px); }
+}
+.modal {
+  animation: pop-in 0.2s ease-out;
+}
+@keyframes pop-in {
+  from { transform: scale(0.92); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
